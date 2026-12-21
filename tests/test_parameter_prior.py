@@ -67,7 +67,9 @@ def test_uniform_physical_prior_normalizes_in_unit_coordinate() -> None:
     samples = np.column_stack((grid, np.full_like(grid, 0.5)))
     density = np.exp(parameter_prior.log_prior(samples, config))
 
-    assert np.trapz(density, grid) == pytest.approx(1.0, rel=2.0e-4)
+    # np.trapz was removed in NumPy 2.4; np.trapezoid only exists from NumPy 2.0.
+    trapezoid = getattr(np, "trapezoid", None) or np.trapz
+    assert trapezoid(density, grid) == pytest.approx(1.0, rel=2.0e-4)
 
 
 def test_initial_walkers_respect_physical_prior_support() -> None:
